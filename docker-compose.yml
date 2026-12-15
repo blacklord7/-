@@ -1,0 +1,24 @@
+services:
+  namazio-api:
+    build:
+      context: ./backend
+    container_name: namazio-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NAMAZIO_DATA_DIR: /data
+      NAMAZIO_DB: /data/namazio.db
+    ports:
+      # Local-only by default. Put a trusted HTTPS reverse proxy in front for public use.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - namazio_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+volumes:
+  namazio_data:
